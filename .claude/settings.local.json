@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(mkdir -p backend/database backend/middleware backend/routes backend/uploads)",
+      "Bash(mkdir -p frontend/src/components frontend/src/pages frontend/src/api frontend/src/context frontend/public)",
+      "Bash(npm show *)",
+      "Bash(sqlite3 *)"
+    ]
+  }
+}
