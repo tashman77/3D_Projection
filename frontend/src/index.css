@@ -1,26 +1,170 @@
-/*
- * index.css — Global styles and CSS resets
- * Only base resets and default values that apply to the entire application.
- * No component-specific styles belong here — those go in separate CSS files
- * co-located with their components, which will be added in Phases 5 through 7.
- */
+/* ═══════════════════════════════════════════════════════════
+   EDIT HERE — global design tokens (colors, fonts, spacing).
+   Change --color-accent to swap the primary purple everywhere.
+   ═══════════════════════════════════════════════════════════ */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
+:root {
+  --color-bg: #07090f;
+  --color-surface: #0d1117;
+  --color-text: #e2e8f0;
+  --color-text-muted: #4a5870;
+  --color-border: rgba(114, 63, 233, 0.14);
+  --color-border-hover: rgba(114, 63, 233, 0.55);
+  --color-accent: #723fe9;
+  --color-accent-hover: #8b5cf6;
+  --color-error: #f43f5e;
+  --color-success: #10b981;
+
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+  --font-size-xs: 0.7rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-xxl: 2.5rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --max-width: 1100px;
+  --border-radius: 3px;
+  --clip-notch: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
 }
 
+/* ── Light theme overrides ───────────────────────────────────────────────── */
+:root[data-theme="light"] {
+  --color-bg:           #f0f2f7;
+  --color-surface:      #ffffff;
+  --color-text:         #111827;
+  --color-text-muted:   #6b7280;
+  --color-border:       rgba(114, 63, 233, 0.18);
+  --color-border-hover: rgba(114, 63, 233, 0.5);
+  --color-error:        #e11d48;
+  --color-success:      #059669;
+}
+
+:root[data-theme="light"] body {
+  background-image: radial-gradient(circle, rgba(114, 63, 233, 0.04) 1px, transparent 1px);
+}
+
+:root[data-theme="light"] .navbar {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme="light"] .modal-backdrop {
+  background: rgba(80, 80, 100, 0.55);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
-    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  background-color: #f7f5f2;
-  color: #1a2332;
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle, rgba(114, 63, 233, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  line-height: 1.55;
   min-height: 100vh;
 }
+
+a { color: var(--color-accent); text-decoration: none; }
+a:hover { color: var(--color-accent-hover); text-decoration: none; }
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+input, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ── Shared section label ──────────────────────────────────────────────────── */
+/* Used on Dashboard, ProjectView, and Profile pages */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+}
+
+.section-label::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 2px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+/* ── Shared error message box ────────────────────────────────────────────── */
+/* Used in Dashboard modal and ProjectView upload area */
+.form-error {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: var(--color-error);
+  padding: var(--space-3);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+}
+
+/* ── Shared button styles ────────────────────────────────────────────────── */
+/* EDIT HERE — change button colors/sizes for all pages at once */
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--border-radius);
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  box-shadow: 0 0 12px rgba(114, 63, 233, 0.35);
+}
+.btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 22px rgba(114, 63, 233, 0.55); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.btn-secondary:hover:not(:disabled) { border-color: var(--color-border-hover); color: var(--color-text); }
+.btn-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid rgba(244, 63, 94, 0.25);
+  color: var(--color-error);
+}
+.btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.5); }
+.btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }

@@ -2,10 +2,13 @@
  * db.js — SQLite database connection and schema initialization.
  *
  * Data model:
- *   users    — registered accounts with hashed passwords.
- *   projects — owned by a user (user_id FK). Cascades on user delete.
- *   models   — at most one per project (UNIQUE on project_id).
- *              Cascades on project delete.
+ *   users            — registered accounts with hashed passwords.
+ *   projects         — owned by a user (user_id FK). Cascades on user delete.
+ *   models           — at most one per project (UNIQUE on project_id).
+ *                      Cascades on project delete.
+ *   active_projects  — tracks which project each user has "selected to run"
+ *                      on the Quest 2. One row per user, upserted on each Run
+ *                      click. Unity polls this every ~2 seconds.
  *
  * Foreign keys are explicitly enabled because SQLite disables them by default.
  * The updated_at trigger keeps project edit timestamps accurate.
@@ -82,6 +85,17 @@ function initializeSchema(database) {
       file_path         TEXT    NOT NULL,
       file_size         INTEGER NOT NULL,
       uploaded_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+    );
+
+    -- active_projects: which project each user has currently "selected to run" on the Quest.
+    -- One row per user. Upserted when the user clicks the Run button on the website.
+    -- Both foreign keys cascade so this table never holds stale references.
+    CREATE TABLE IF NOT EXISTS active_projects (
+      user_id    INTEGER PRIMARY KEY,
+      project_id INTEGER NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE,
       FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
     );
 

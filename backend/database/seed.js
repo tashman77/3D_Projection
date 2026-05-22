@@ -4,16 +4,28 @@
  * in a predictable state for testing. Safe to run multiple times.
  *
  * Run with:  npm run seed  (from /backend)
- *
- * NOTE: Password hashes here are placeholders. Phase 3 will replace them
- * with real bcrypt hashes generated at registration time.
  */
 
+// ═══════════════════════════════════════════════════════════
+// EDIT HERE — change these before the demo if needed.
+// Run `npm run seed` from /backend after editing.
+// ═══════════════════════════════════════════════════════════
+const DEMO_USERS = [
+  { username: 'alice', email: 'alice@test.com', password: 'password123' },
+  { username: 'bob',   email: 'bob@test.com',   password: 'password123' },
+];
+const DEMO_PROJECTS = [
+  { user: 'alice', name: 'City Hall Projection',  description: 'Annual light show mapped to the city hall facade.' },
+  { user: 'alice', name: 'Museum Entrance',        description: 'Welcome display for the natural history museum.' },
+  { user: 'bob',   name: 'Concert Stage',          description: null },
+];
+// ═══════════════════════════════════════════════════════════
+
+const bcrypt = require('bcrypt');
 const db = require('./db');
 
 // ── Clear existing data ──────────────────────────────────────────────────────
 // Delete in child-first order so foreign key constraints are satisfied.
-// models → projects → users
 db.prepare('DELETE FROM models').run();
 db.prepare('DELETE FROM projects').run();
 db.prepare('DELETE FROM users').run();
@@ -24,78 +36,43 @@ const insertUserStmt = db.prepare(`
   VALUES (@username, @email, @passwordHash)
 `);
 
-const aliceResult = insertUserStmt.run({
-  username: 'alice',
-  email: 'alice@example.com',
-  passwordHash: 'PLACEHOLDER_HASH_REPLACE_IN_PHASE_3',
-});
-
-const bobResult = insertUserStmt.run({
-  username: 'bob',
-  email: 'bob@example.com',
-  passwordHash: 'PLACEHOLDER_HASH_REPLACE_IN_PHASE_3',
-});
-
-const userIds = {
-  alice: aliceResult.lastInsertRowid,
-  bob: bobResult.lastInsertRowid,
-};
+// hashSync() is synchronous — fine for a one-time seed script.
+// Salt rounds = 10 matches what the signup route uses.
+const insertedUsers = {};
+for (const u of DEMO_USERS) {
+  const result = insertUserStmt.run({
+    username:     u.username,
+    email:        u.email,
+    passwordHash: bcrypt.hashSync(u.password, 10),
+  });
+  insertedUsers[u.username] = result.lastInsertRowid;
+}
 
 // ── Insert projects ───────────────────────────────────────────────────────────
-// Alice gets 2 projects, Bob gets 1
 const insertProjectStmt = db.prepare(`
   INSERT INTO projects (user_id, name, description)
   VALUES (@userId, @name, @description)
 `);
 
-const cityHallResult = insertProjectStmt.run({
-  userId: userIds.alice,
-  name: 'City Hall Projection',
-  description: 'Annual light show mapped to the city hall facade.',
-});
-
-const museumResult = insertProjectStmt.run({
-  userId: userIds.alice,
-  name: 'Museum Entrance',
-  description: 'Welcome display for the natural history museum.',
-});
-
-const concertResult = insertProjectStmt.run({
-  userId: userIds.bob,
-  name: 'Concert Stage',
-  description: null,
-});
-
-const projectIds = {
-  cityHall: cityHallResult.lastInsertRowid,
-  museum: museumResult.lastInsertRowid,
-  concert: concertResult.lastInsertRowid,
-};
-
-// ── Insert one model for Alice's first project ────────────────────────────────
-const insertModelStmt = db.prepare(`
-  INSERT INTO models
-    (project_id, original_filename, stored_filename, file_extension, file_path, file_size)
-  VALUES
-    (@projectId, @originalFilename, @storedFilename, @fileExtension, @filePath, @fileSize)
-`);
-
-const cityHallModelResult = insertModelStmt.run({
-  projectId: projectIds.cityHall,
-  originalFilename: 'city_hall.glb',
-  storedFilename: 'seed-model-uuid.glb',
-  fileExtension: 'glb',
-  filePath: 'uploads/seed-model-uuid.glb',
-  fileSize: 12345,
-});
-
-const modelIds = {
-  cityHall: cityHallModelResult.lastInsertRowid,
-};
+const insertedProjectIds = [];
+for (const p of DEMO_PROJECTS) {
+  const result = insertProjectStmt.run({
+    userId:      insertedUsers[p.user],
+    name:        p.name,
+    description: p.description,
+  });
+  insertedProjectIds.push(result.lastInsertRowid);
+}
 
 // ── Print summary ─────────────────────────────────────────────────────────────
 console.log('\n--- Seed complete ---');
-console.log(`Users inserted:    2  (IDs: ${userIds.alice}, ${userIds.bob})`);
-console.log(`Projects inserted: 3  (IDs: ${projectIds.cityHall}, ${projectIds.museum}, ${projectIds.concert})`);
-console.log(`Models inserted:   1  (ID: ${modelIds.cityHall})`);
+console.log(`Users inserted:    ${DEMO_USERS.length}`);
+console.log(`Projects inserted: ${DEMO_PROJECTS.length}`);
+console.log(`Models inserted:   0  (use the upload API)`);
+console.log('\nTest accounts:');
+for (const u of DEMO_USERS) {
+  console.log(`  ${u.email} / ${u.password}`);
+}
+console.log('\nTest the API:');
+console.log(`  curl -X POST http://localhost:5000/api/auth/login -H 'Content-Type: application/json' -d '{"email":"${DEMO_USERS[0].email}","password":"${DEMO_USERS[0].password}"}'`);
 console.log('---------------------\n');

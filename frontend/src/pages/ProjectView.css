@@ -1,0 +1,200 @@
+.project-view-main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+  margin-bottom: var(--space-6);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color 0.15s;
+}
+
+.back-link:hover { color: var(--color-accent); text-decoration: none; }
+
+.project-state {
+  text-align: center;
+  padding: var(--space-12);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.04em;
+}
+
+.project-error { color: var(--color-error); }
+
+.project-header {
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.project-title {
+  font-size: var(--font-size-xxl);
+  font-weight: 700;
+  margin: 0 0 var(--space-2) 0;
+  letter-spacing: -0.02em;
+}
+
+.project-description {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-3) 0;
+  white-space: pre-wrap;
+}
+
+.project-meta {
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+  margin: 0;
+  letter-spacing: 0.03em;
+}
+
+.model-section,
+.run-section,
+.danger-zone {
+  margin-bottom: var(--space-8);
+}
+
+/* ── Model upload ── */
+.model-upload-area {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  clip-path: var(--clip-notch);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.model-upload-help {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.file-input {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.file-input-hidden { display: none; }
+
+.selected-file {
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+/* ── Model info ── */
+.model-info {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  clip-path: var(--clip-notch);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+}
+
+.model-info-row {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--font-size-sm);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.model-info-row:last-of-type { border-bottom: none; }
+
+.model-info-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  width: 90px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.model-info-value {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  word-break: break-all;
+}
+
+.model-actions {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* ── Buttons ── */
+/* Base styles live in index.css. Only page-specific overrides go here. */
+
+.as-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* ── Run on Quest section ── */
+.run-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  clip-path: var(--clip-notch);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.run-help {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  max-width: 60ch;
+}
+
+.run-success {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+  margin-top: var(--space-2);
+}
+
+/* ── Danger zone ── */
+.danger-zone {
+  border: 1px solid rgba(244, 63, 94, 0.2);
+  border-radius: var(--border-radius);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  clip-path: var(--clip-notch);
+}
+
+.danger-zone .section-label { color: var(--color-error); }
+.danger-zone .section-label::before { background: var(--color-error); }
+
+.danger-help {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-4) 0;
+}
